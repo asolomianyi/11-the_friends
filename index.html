@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Friends Mega Lesson · Season 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6efe3; --paper:#fffaf2; --ink:#2b1d14; --muted:#7a6656;
+    --brown:#5b3a24; --orange:#d9772b; --teal:#2f7f7a; --line:#e6d8c3;
+    --good:#2e8b57; --goodbg:#e3f4ea; --bad:#c0392b; --badbg:#fbe5e2;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-size:18px;line-height:1.5}
+  header{background:var(--brown);color:#fff7ec;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;position:sticky;top:0;z-index:10;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+  header h1{font-family:Fraunces,serif;font-weight:800;font-size:28px;margin:0;letter-spacing:.3px}
+  header h1 small{display:block;font-family:Nunito;font-weight:600;font-size:14px;opacity:.8;letter-spacing:1px;text-transform:uppercase}
+  .score{background:var(--orange);color:#fff;border-radius:14px;padding:8px 16px;font-weight:800;font-size:20px;white-space:nowrap}
+  .score span{font-size:14px;font-weight:600;opacity:.9;margin-right:6px}
+  nav{display:flex;flex-wrap:wrap;gap:8px;padding:16px 28px 0;max-width:1200px;margin:0 auto}
+  nav button{border:2px solid var(--line);background:var(--paper);color:var(--brown);border-radius:12px;padding:6px 12px;font:700 15px Nunito,system-ui,sans-serif;cursor:pointer;min-width:46px}
+  nav button.active{background:var(--brown);border-color:var(--brown);color:#fff}
+  nav button.done{border-color:var(--teal);color:var(--teal)}
+  nav button.done.active{background:var(--teal);color:#fff}
+  main{max-width:1200px;margin:0 auto;padding:20px 28px 60px}
+  .block-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  .num{font-family:Fraunces,serif;font-weight:800;color:var(--orange);font-size:22px}
+  .block-head h2{font-family:Fraunces,serif;font-size:34px;margin:0;color:var(--brown)}
+  .meta{color:var(--muted);font-size:15px;margin-bottom:16px}
+  .grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 2px 0 var(--line)}
+  .player-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#1b120c;border-radius:12px;overflow:hidden}
+  .player-wrap #player, .player-wrap iframe{position:absolute;inset:0;width:100%;height:100%}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+  .btn{border:none;border-radius:12px;padding:10px 16px;font:800 16px Nunito,system-ui,sans-serif;cursor:pointer;background:var(--brown);color:#fff}
+  .btn.alt{background:#efe3d1;color:var(--brown)}
+  .btn.go{background:var(--orange)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .clipinfo{margin-left:auto;color:var(--muted);font-size:15px;font-weight:700}
+  .phrases h3,.quiz h3{font-family:Fraunces,serif;margin:0 0 10px;color:var(--brown);font-size:22px}
+  .phrase{padding:10px 0;border-bottom:1px dashed var(--line)}
+  .phrase:last-child{border-bottom:none}
+  .phrase b{color:var(--teal)}
+  .phrase div{color:var(--muted);font-size:16px}
+  .clips{margin-top:14px;font-size:15px;color:var(--muted)}
+  .clips li{margin:2px 0}
+  .quiz{margin-top:22px;scroll-margin-top:110px}
+  .quiz.locked{opacity:.35;pointer-events:none;filter:grayscale(.4)}
+  .lockmsg{color:var(--muted);font-weight:700;font-size:15px;margin-bottom:10px}
+  .q{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+  .q p{margin:0 0 10px;font-weight:800;font-size:19px}
+  .q p .tag{display:inline-block;font-size:12px;letter-spacing:1px;text-transform:uppercase;background:#efe3d1;color:var(--brown);border-radius:8px;padding:2px 8px;margin-right:8px;vertical-align:2px}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  @media(max-width:700px){.opts{grid-template-columns:1fr}}
+  .opt{text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;font:600 17px Nunito,system-ui,sans-serif;color:var(--ink);cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--orange)}
+  .opt.right{background:var(--goodbg);border-color:var(--good);color:#1f5e3b}
+  .opt.wrong{background:var(--badbg);border-color:var(--bad);color:#8c2a1f}
+  .opt:disabled{cursor:default}
+  .expl{margin-top:10px;font-size:16px;color:var(--muted);display:none}
+  .expl.show{display:block}
+  .blockscore{font-weight:800;color:var(--teal);font-size:18px;margin:6px 0 0}
+  .final{text-align:center;padding:30px}
+  .final h2{font-family:Fraunces,serif;font-size:40px;color:var(--brown);margin:0 0 6px}
+  .final .big{font-size:56px;font-weight:800;color:var(--orange)}
+  .warn{display:none;background:#fff3cd;border:1px solid #f0d78c;color:#6b5200;border-radius:12px;padding:12px 16px;margin:16px auto 0;max-width:1144px;font-size:16px}
+  .teacher{font-size:14px;color:var(--muted);margin-top:8px}
+  .teacher label{cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <h1><small>Watch · Listen · Understand</small>Friends: The Mega Lesson</h1>
+  <div class="score"><span>Score</span><b id="total">0</b> / <b id="max">0</b></div>
+</header>
+<div class="warn" id="warn">⚠️ Videos can't play when this page is opened as a file from your computer. Open it from its web address (for example, GitHub Pages).</div>
+<nav id="nav"></nav>
+<main id="main"></main>
+
+<script>
+/* ===== LESSON DATA ===== */
+const BLOCKS = [
+{
+  title:"Welcome to the Real World",
+  phrases:[
+    ["to live off your parents","жити за рахунок батьків"],
+    ["upbeat","бадьорий, у гарному настрої"],
+    ["It's a metaphor","це метафора (образний вислів)"]
+  ],
+  clips:[{id:"x2QR1peFJGU",name:"Welcome to the Real World, Rachel Green"}],
+  qs:[
+    {q:"All her life, people told Rachel that she was…",o:["a hat","a shoe","a purse","a princess"],a:1,e:"\"You're a shoe! You're a shoe!\""},
+    {q:"What does Rachel really mean when she says she doesn't want to be a shoe?",o:["She wants to work in fashion","She hates her wedding shoes","She doesn't want to live the life others planned for her","She wants her father to buy her a hat"],a:2,e:"It's a metaphor: she wants to choose her own life."},
+    {t:"tf",q:"Rachel found a job that day.",a:false,e:"She was laughed out of 12 interviews. \"I'm trained for nothing.\""},
+    {q:"Why is Rachel surprisingly upbeat?",o:["She found great boots 50% off","Her father called her","She got a date","She won some money"],a:0,e:"Joan and David boots on sale, 50% off."},
+    {q:"Who actually pays for Rachel's credit card?",o:["Monica","Barry","Rachel herself","Her father"],a:3,e:"\"And who pays for that?\" — \"Um… my father.\""},
+    {q:"What do the friends get Rachel to do at the end?",o:["Call her father","Cut up her credit cards","Return the boots","Go back to Barry"],a:1,e:"\"Cut, cut, cut…\" — \"Welcome to the real world. It sucks. You're gonna love it.\""}
+  ]
+},
+{
+  title:"Ross Starts Over",
+  phrases:[
+    ["Grab a spoon","(тут) поверніться до життя, спробуйте щось нове"],
+    ["to freak out","панікувати, шаленіти"],
+    ["it borders on…","це межує з…"]
+  ],
+  clips:[
+    {id:"Drs_zyVb68M",name:"The Boys Help Ross Through His Breakup"},
+    {id:"9xSa7SjmZSs",name:"Ross Argues About the Baby's Name"},
+    {id:"SWBMp1kAScU",name:"Ross and His Dad Talk About Fatherhood"}
+  ],
+  qs:[
+    {q:"Carol took the furniture, the stereo and the good TV. What did Ross get?",o:["The bookcase","Carol's beer","His friends","The cat"],a:2,e:"\"What did you get?\" — \"You guys.\""},
+    {q:"Joey compares women to…",o:["flavours of ice cream","pieces of furniture","types of beer","TV channels"],a:0,e:"\"There's lots of flavours out there… rocky road and cookie dough…\""},
+    {q:"What does Joey mean by \"Grab a spoon\"?",o:["Let's eat dessert","Start dating and enjoying life again","Help us build the furniture","Go and cook dinner"],a:1,e:"It continues the ice-cream metaphor: go and \"taste\" life again."},
+    {q:"Why does Ross object to the name \"Helen Willick Bunch\"?",o:["He hates the name Helen","He thinks it's too short","He wants the baby to be called Minnie","He doesn't see why Susan's surname should be in it"],a:3,e:"\"Wait a minute. Why is she in the title?\""},
+    {t:"tf",q:"Ross's father panicked a lot before Ross was born.",a:false,e:"\"No. Your mother really did the work. I was busy with the business.\""},
+    {q:"When did Ross's father first feel like a father?",o:["When he first saw the baby's room","When baby Ross squeezed his finger","On Ross's first birthday","When Ross started walking"],a:1,e:"\"You grabbed my finger with your whole fist… and that's when I knew.\""}
+  ]
+},
+{
+  title:"Barry Moves On",
+  phrases:[
+    ["maid of honor","головна дружка нареченої"],
+    ["to have a thing (with someone)","крутити роман з кимось"],
+    ["on the side","потай, «на стороні»"]
+  ],
+  clips:[
+    {id:"hcEaAWBIlm0",name:"Barry Is Dating Rachel's Maid of Honor"},
+    {id:"MnmzSz3zThY",name:"Rachel and Mindy Come Clean to Each Other"}
+  ],
+  qs:[
+    {q:"Why is Barry so tan?",o:["He works outdoors","He went to Aruba","He uses a tanning bed","He went skiing"],a:1,e:"He went to Aruba — on Rachel and Barry's honeymoon!"},
+    {q:"Who did Barry go to Aruba with?",o:["His mother","Rachel's sister","Mindy, Rachel's maid of honor","Alone"],a:2,e:"\"My maid of honor, Mindy?\" — \"We're kind of a thing now.\""},
+    {q:"What is Barry's job?",o:["Dentist","Orthodontist","Lawyer","Doctor"],a:1,e:"\"…and I'm an orthodontist.\""},
+    {t:"tf",q:"Barry says he and Rachel were really happy together.",a:false,e:"\"I thought we were happy. We weren't happy.\""},
+    {q:"Why does Mindy think Barry is seeing someone?",o:["He came home smelling of Chanel","She found a letter","He bought a second phone","Rachel told her"],a:0,e:"\"Last night he came home smelling like Chanel.\""},
+    {q:"What does Mindy finally realise?",o:["Barry is seeing someone from work","Barry is innocent","The \"other woman\" is Rachel","Rachel wants to marry Barry"],a:2,e:"\"Smell familiar?\" — Barry had been seeing Rachel on the side."}
+  ]
+},
+{
+  title:"Rachel Gets a Job",
+  phrases:[
+    ["an advance on my salary","аванс із зарплати"],
+    ["paycheck","зарплатний чек, зарплата"],
+    ["(not) worth it","(не) варте того"]
+  ],
+  clips:[
+    {id:"lm2MpPpkGL8",name:"Rachel Is a Bad Waitress"},
+    {id:"KCutGfHaTA0",name:"Rachel's First Paycheck"}
+  ],
+  qs:[
+    {q:"What does Rachel ask her boss Terry for?",o:["A day off","A $100 advance","A pay rise","New uniform"],a:1,e:"\"…if I got a $100 advance on my salary.\""},
+    {q:"Why does she need the money?",o:["To pay her rent","To buy boots","To go skiing in Vail with her family for Thanksgiving","To buy a present for Monica"],a:2,e:"\"Every year we go skiing in Vail…\""},
+    {q:"What does Terry think of Rachel?",o:["She is a terrible waitress","She is his best worker","She is too slow with coffee only","She should become a manager"],a:0,e:"\"You're a terrible, terrible waitress. Really, really awful.\""},
+    {t:"tf",q:"After Terry's words, Rachel quits her job.",a:false,e:"She says she's trying really hard and thinks she's doing better."},
+    {q:"The friend who tells the story about the mine actually worked…",o:["in a mine","in a bank","in a museum","at Dairy Queen"],a:3,e:"It was a joke: \"I worked in a Dairy Queen.\""},
+    {q:"Why is Rachel shocked when she looks at her paycheck?",o:["Her name is spelled wrong","Taxes took a lot of her money","She was paid twice","It's in a different currency"],a:1,e:"\"Who's FICA? Why is he getting all my money?\" — FICA is a tax."}
+  ]
+},
+{
+  title:"Ross and Rachel Do Laundry",
+  phrases:[
+    ["a freakish coincidence","дивовижний (дивний) збіг"],
+    ["No suds, no save","немає піни — машинку не зайнято (правило пральні)"],
+    ["to separate (clothes)","сортувати (речі для прання)"]
+  ],
+  clips:[{id:"BsBhGoKpyHI",name:"Ross and Rachel's First Date at the Laundromat"}],
+  qs:[
+    {q:"Why does Ross say he can't use the laundry room in his building?",o:["It's closed for repairs","There's a rat problem","It's too expensive","His neighbours are noisy"],a:1,e:"\"There's a rat problem apparently.\" (He just wants to be with Rachel!)"},
+    {q:"Why did the woman think she could take Rachel's machine?",o:["Rachel's basket was too small","Rachel was late","The machine wasn't running yet — no suds","She was there first"],a:2,e:"\"Unfortunately, I don't see suds.\" — \"No suds, no save.\""},
+    {t:"tf",q:"Rachel has done her own laundry many times before.",a:false,e:"\"Well, not myself, but I know other people that have.\""},
+    {q:"What is Ross's main advice?",o:["Wash everything together on hot","Use one machine for whites, one for colours, one for delicates","Always use German detergent","Never use a dryer"],a:1,e:"Whites, colours and delicates in different machines."},
+    {q:"What is the result of Rachel's washing?",o:["Everything looks like pyjamas","Her clothes shrank","Her clothes disappeared","It all turned blue"],a:0,e:"\"Except everything looks like jammies now.\""},
+    {q:"How does Rachel show she has changed by the end?",o:["She buys a washing machine","She lets the woman have the cart","She asks Ross to fight for her","She stands up to the woman herself"],a:3,e:"\"A brand-new woman, ladies and gentlemen!\""}
+  ]
+},
+{
+  title:"Joey's Big Break",
+  phrases:[
+    ["a (body) double","дублер (актор, що знімається замість зірки)"],
+    ["to clench","напружувати, стискати (м'язи)"],
+    ["quiet desperation","тихий відчай"]
+  ],
+  clips:[{id:"su-BkfQL3qw",name:"Joey Flashes His Butt for an Al Pacino Movie"}],
+  qs:[
+    {q:"Whose new movie does Joey get a job in?",o:["Robert De Niro's","Tom Cruise's","Al Pacino's","Brad Pitt's"],a:2,e:"\"…a job in the new Al Pacino movie!\""},
+    {q:"What exactly is Joey's part?",o:["Al Pacino's brother","Al Pacino's butt double","A police officer","A waiter in a café"],a:1,e:"\"I'm his butt double. I play Al Pacino's butt.\""},
+    {q:"Why does the director stop the shooting?",o:["Joey is late","The water isn't working","Joey forgot his lines","Joey is clenching — acting too much"],a:3,e:"\"No, that was clenching.\""},
+    {q:"How does Joey explain his \"acting\"?",o:["The character is upset, so his butt would be angry","The water was too cold","He was nervous","Al Pacino told him to do it"],a:0,e:"\"His wife's dead, his brother's missing. I think his butt would be angry here.\""},
+    {t:"tf",q:"Joey keeps the job in the end.",a:false,e:"\"I got fired. They said I acted too much with it.\""},
+    {q:"How does Phoebe cheer Joey up?",o:["She says the movie will be bad anyway","She says this wasn't his real shot — big things will happen","She offers him a job","She calls Al Pacino"],a:1,e:"\"I don't think this was your shot… big things are going to happen for you.\""}
+  ]
+},
+{
+  title:"Chandler and the Model",
+  phrases:[
+    ["vestibule","тамбур, вестибюль"],
+    ["I loathe myself","я себе ненавиджу"],
+    ["impish","пустотливий, бешкетний"]
+  ],
+  clips:[{id:"h8rxZNIjC0U",name:"Chandler Is Stuck in an ATM Vestibule with a Model"}],
+  qs:[
+    {q:"Where is Chandler stuck during the blackout?",o:["In a lift","In an ATM vestibule","In the subway","In Central Perk"],a:1,e:"\"I am trapped in an ATM vestibule with Jill Goodacre.\""},
+    {q:"Who is Jill Goodacre?",o:["A Victoria's Secret model","Chandler's ex-girlfriend","A bank worker","Monica's friend"],a:0,e:"\"It's that Victoria's Secret model!\""},
+    {q:"Why does Chandler refuse the gum at first?",o:["He doesn't like mint","He is shy","It isn't sugarless","He already has some"],a:2,e:"\"Is it sugarless?\" — \"Sorry, it's not.\" — \"Oh, then no thanks.\""},
+    {q:"Which phrase does Chandler hate himself for saying?",o:["\"Gum would be perfection\"","\"I'll have a stick\"","\"Gum would be nice\"","\"No, thanks\""],a:0,e:"\"Could have said 'gum would be nice'… For me, gum is perfection.\""},
+    {t:"tf",q:"Jill saves Chandler when he chokes on the gum.",a:true,e:"\"Thanks for letting me use your phone and for saving my life.\""},
+    {q:"What does Chandler ask the bank for at the end?",o:["His money back","A new card","A copy of the security tape","Jill's phone number"],a:2,e:"\"I would really like a copy of the tape.\""}
+  ]
+},
+{
+  title:"Thanksgiving Goes Wrong",
+  phrases:[
+    ["to get away","втекти, вирватися"],
+    ["lumps","грудочки (у картопляному пюре)"],
+    ["to propose a toast","виголосити тост"]
+  ],
+  clips:[{id:"P0qPlEwwQ5I",name:"The First Thanksgiving Dinner on 'Friends'"}],
+  qs:[
+    {q:"What has \"gotten away\"?",o:["A dog from the zoo","The giant Underdog balloon from the parade","Monica's turkey","Marcel the monkey"],a:1,e:"\"Of course the balloon!\" An 80-foot inflatable dog."},
+    {q:"Why can't they get back into the apartment?",o:["The door is broken","Nobody has the keys","A neighbour locked it","The building is on fire"],a:1,e:"Everyone thought someone else had the keys."},
+    {q:"What caused the \"keys\" problem?",o:["One person asked \"Got the keys?\" and the other heard it as a statement","Joey lost them","Monica left them at work","Chandler threw them out of the window"],a:0,e:"\"I asked: 'Got the keys?'\" — \"No, you said: 'Got the keys.'\""},
+    {q:"What happens to the dinner?",o:["It's perfect","The turkey is burnt and the potatoes are ruined","They order pizza instead","The neighbours eat it"],a:1,e:"\"Well, turkey's burnt… Potatoes are ruined.\""},
+    {q:"Why is Monica so upset?",o:["She feels everything is her responsibility","She hates Thanksgiving","She missed her flight","Her parents are coming"],a:0,e:"\"Everything is my responsibility… does anybody care what kind of potatoes I want?\""},
+    {q:"In his toast, Chandler is thankful that…",o:["the turkey was big","everyone's Thanksgiving plans failed, so they're together","the balloon was found","Monica is a great cook"],a:1,e:"\"I'm very thankful that all of your Thanksgivings sucked.\""}
+  ]
+},
+{
+  title:"Poker Night",
+  phrases:[
+    ["bluffing","блеф (вдавати, що в тебе кращі карти)"],
+    ["to settle (up)","розрахуватися"],
+    ["a rematch","реванш"]
+  ],
+  clips:[
+    {id:"LfTP2ioapK0",name:"The Girls Learn How To Play Poker",end:44},
+    {id:"Tg_3i7xsFOE",name:"The Guys vs. Girls Poker Night"}
+  ],
+  qs:[
+    {q:"What do the girls think about the guys' poker games?",o:["They're boring","It's a sexist guy thing","They're too expensive","They're illegal"],a:1,e:"\"Some kind of sexist guy thing against poker?\""},
+    {q:"What's wrong with Phoebe asking for the 10 of spades and the 6 of clubs?",o:["Those cards don't exist","It's not her turn","You can't choose which cards you get","She already has them"],a:2,e:"\"Pheebs, you can't do that.\""},
+    {q:"According to Rachel, bluffing is just another word for…",o:["winning","lying","cheating","joking"],a:1,e:"\"And what is bluffing? Is it not another word for lying?\""},
+    {q:"Why does Rachel want to leave early?",o:["She has résumés to fax before work","She is tired of losing","She has a date","She has to work tonight"],a:0,e:"\"I have résumés to fax before work tomorrow.\""},
+    {q:"With which hand does Rachel finally win against Ross?",o:["A straight","A flush","Four sixes","Two jacks"],a:2,e:"\"I got four sixes! I won!\""},
+    {q:"What does the end of the scene suggest?",o:["Ross lost all his money on purpose to annoy Joey","Rachel cheated","Ross probably let Rachel win because he likes her","The game was a draw"],a:2,e:"\"When you don't have the cards, you don't have the cards… but look how happy she is.\""}
+  ]
+},
+{
+  title:"The Monkey Is Missing",
+  phrases:[
+    ["to lose (somebody)","загубити (когось)"],
+    ["capuchin","капуцин (вид мавпи)"],
+    ["quick and painful","швидко й болісно"]
+  ],
+  clips:[{id:"4c8ORaaVuIw",name:"Rachel Loses Marcel the Monkey"}],
+  qs:[
+    {q:"What did Marcel do before he disappeared?",o:["Broke the TV","Pooped in Monica's shoe","Ate Mr. Heckles' waffle","Opened the fridge"],a:1,e:"\"Marcel, did you poo in the shoes?\""},
+    {q:"Who was watching Marcel when he got lost?",o:["Rachel","Joey","Phoebe","Ross"],a:0,e:"\"Rachel lost Marcel.\""},
+    {q:"Why do the friends joke that Marcel will go to \"Cats\" and the Russian Tea Room?",o:["Marcel loves cats","Ross told them so","He's new in the city, so he'll visit tourist places","These places are near the apartment"],a:2,e:"\"It's his first time out, so he's probably going to want to do the touristy things.\""},
+    {q:"How do they organise the search?",o:["They call the police","They split up the floors of the building","They put up posters","They wait for Ross"],a:1,e:"\"You guys take the first and second floor. Phoebe and I'll take third and fourth.\""},
+    {q:"What does Mr. Heckles care about?",o:["The monkey","The noise","His Belgian waffle","His TV"],a:2,e:"\"I left a Belgian waffle out here. Did you take it?\""},
+    {t:"tf",q:"Ross comes home wanting to talk about relationships, but Rachel tells him she lost Marcel.",a:true,e:"\"Ross, please don't hate me… I kind of lost him.\""}
+  ]
+},
+{
+  title:"Monica's Double Life",
+  phrases:[
+    ["reckless spending","нерозсудливі (безвідповідальні) витрати"],
+    ["intimidated","наляканий, скутий"],
+    ["to lose it","втрачати контроль, «з'їжджати з глузду»"]
+  ],
+  clips:[{id:"KqeFQz51PzI",name:"Monica's Identity Is Stolen by Someone Super Fun"}],
+  qs:[
+    {q:"What has happened to Monica?",o:["She lost her job","Someone stole her credit card","She won a prize","Someone stole her apartment keys"],a:1,e:"\"How could someone get hold of your credit card number?\""},
+    {q:"Why does it bother Monica so much?",o:["She has to pay for everything","The thief is living Monica's dream life — better than she does","The thief is her old friend","Her mother found out"],a:1,e:"\"She's living my life and she's doing it better than me.\""},
+    {q:"What did the thief spend $300 on?",o:["Theatre tickets","Art supplies","Horse riding","Clothes"],a:1,e:"\"She spent $300 on art supplies.\" — \"You're not an artist.\""},
+    {q:"Where does Monica go to meet the woman?",o:["The post office","A tap dance class","A restaurant","The bank"],a:1,e:"\"I'm going to tap class.\""},
+    {q:"What name does Monica give when she meets the woman?",o:["Rachel","Monica","Monana","Nana"],a:2,e:"The thief introduces herself as \"Monica\", so the real Monica says she's \"Monana\" — \"It's Dutch.\""},
+    {t:"tf",q:"Rachel thinks this new friendship is good for Monica.",a:false,e:"\"You're going to lose your job. This is not you.\""}
+  ]
+},
+{
+  title:"The Baby Is Coming",
+  phrases:[
+    ["to feel threatened","відчувати загрозу"],
+    ["ironic","іронічний (протилежний очікуванням)"],
+    ["to make up for","надолужити, компенсувати"]
+  ],
+  clips:[{id:"FjYsYMxp6ic",name:"Phoebe Locks Ross and Susan in a Hospital Closet"}],
+  qs:[
+    {q:"Where are Ross and Susan stuck?",o:["In a lift","In a hospital closet","In a taxi","In the waiting room"],a:1,e:"\"Instead, I'm stuck in a closet with you.\""},
+    {q:"Why are Ross and Susan fighting?",o:["About money","Each feels less important than the other in the baby's life","About the hospital","About Carol's parents"],a:1,e:"\"What does that leave me?\" — \"You get to be the baby's father.\""},
+    {q:"Susan complains that there's Mother's Day and Father's Day, but no…",o:["Grandparents' Day","Baby Day","Lesbian Lover Day","Friends' Day"],a:2,e:"\"There's no Lesbian Lover Day.\""},
+    {q:"Why does Phoebe call this baby \"the luckiest baby in the whole world\"?",o:["It will be rich","It has three parents who already love it","It's born in a great hospital","It has many friends"],a:1,e:"\"Three whole parents who care about it so much that they're fighting over who gets to love it the most.\""},
+    {q:"Who helps them get out?",o:["Joey","Carol","A hospital worker","The doctor"],a:2,e:"\"I'm hospital worker Ben.\" — \"It's Ben to the rescue!\""},
+    {t:"tf",q:"The doctor tells everyone except the ex-husband and the life partner to leave the room.",a:true,e:"\"Anybody who's not an ex-husband or a lesbian life partner, out you go.\""}
+  ]
+}
+];
+
+/* ===== STATE ===== */
+const state = { cur:0, answers:{}, unlocked:{} };
+try{ const s=JSON.parse(localStorage.getItem('friendsLesson')||'null'); if(s){Object.assign(state,s);} }catch(e){}
+function save(){ try{localStorage.setItem('friendsLesson',JSON.stringify(state));}catch(e){} }
+
+const maxScore = BLOCKS.reduce((n,b)=>n+b.qs.length,0);
+document.getElementById('max').textContent = maxScore;
+if(location.protocol==='file:') document.getElementById('warn').style.display='block';
+
+function totalScore(){
+  let n=0; BLOCKS.forEach((b,bi)=>b.qs.forEach((q,qi)=>{const a=state.answers[bi+'-'+qi]; if(a!==undefined && isRight(q,a)) n++;})); return n;
+}
+function isRight(q,a){ return q.t==='tf' ? a===q.a : a===q.a; }
+function blockScore(bi){ let n=0,done=0; BLOCKS[bi].qs.forEach((q,qi)=>{const a=state.answers[bi+'-'+qi]; if(a!==undefined){done++; if(isRight(q,a)) n++;}}); return {n,done}; }
+
+/* ===== NAV ===== */
+function renderNav(){
+  const nav=document.getElementById('nav'); nav.innerHTML='';
+  BLOCKS.forEach((b,i)=>{
+    const btn=document.createElement('button');
+    btn.textContent=i+1; btn.title=b.title;
+    const s=blockScore(i);
+    if(s.done===b.qs.length) btn.classList.add('done');
+    if(i===state.cur) btn.classList.add('active');
+    btn.onclick=()=>go(i);
+    nav.appendChild(btn);
+  });
+  const fin=document.createElement('button'); fin.textContent='🏁'; fin.title='Results';
+  if(state.cur===BLOCKS.length) fin.classList.add('active');
+  fin.onclick=()=>go(BLOCKS.length); nav.appendChild(fin);
+  document.getElementById('total').textContent=totalScore();
+}
+
+/* ===== BLOCK VIEW ===== */
+function go(i){ state.cur=i; save(); stopPlayer(); render(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+function render(){
+  renderNav();
+  const main=document.getElementById('main');
+  if(state.cur>=BLOCKS.length){ return renderFinal(main); }
+  const bi=state.cur, b=BLOCKS[bi];
+  const totalClips=b.clips.length;
+  main.innerHTML=`
+    <div class="block-head"><span class="num">Part ${bi+1} of ${BLOCKS.length}</span><h2>${b.title}</h2></div>
+    <div class="meta">${totalClips} ${totalClips>1?'scenes':'scene'} · ${b.qs.length} questions</div>
+    <div class="grid">
+      <div class="card">
+        <div class="player-wrap"><div id="player"></div></div>
+        <div class="controls">
+          <button class="btn go" id="playBtn">▶ Watch</button>
+          <button class="btn alt" id="replayBtn">↺ From the start</button>
+          <button class="btn alt" id="skipBtn">Go to questions ↓</button>
+          <span class="clipinfo" id="clipinfo"></span>
+        </div>
+      </div>
+      <div class="card phrases">
+        <h3>Before you watch</h3>
+        ${b.phrases.map(p=>`<div class="phrase"><b>${p[0]}</b><div>${p[1]}</div></div>`).join('')}
+        <ol class="clips">${b.clips.map(c=>`<li>${c.name}</li>`).join('')}</ol>
+      </div>
+    </div>
+    <div class="quiz ${state.unlocked[bi]?'':'locked'}" id="quiz">
+      <h3>Check your understanding</h3>
+      <div class="lockmsg" id="lockmsg">${state.unlocked[bi]?'':'The questions open after the video.'}</div>
+      ${b.qs.map((q,qi)=>renderQ(bi,q,qi)).join('')}
+      <p class="blockscore" id="bscore"></p>
+    </div>
+    <div class="controls">
+      ${bi>0?`<button class="btn alt" onclick="go(${bi-1})">← Previous part</button>`:''}
+      <button class="btn go" onclick="go(${bi+1})">${bi+1<BLOCKS.length?'Next part →':'See results 🏁'}</button>
+    </div>`;
+  bindQs(bi);
+  updateBlockScore(bi);
+  document.getElementById('playBtn').onclick=()=>playBlock(bi,false);
+  document.getElementById('replayBtn').onclick=()=>playBlock(bi,true);
+  document.getElementById('skipBtn').onclick=()=>{unlock(bi); document.getElementById('quiz').scrollIntoView({behavior:'smooth'});};
+  setClipInfo();
+  createPlayer(b.clips[0]);
+}
+
+function renderQ(bi,q,qi){
+  const key=bi+'-'+qi, ans=state.answers[key];
+  const opts = q.t==='tf' ? [[true,'True'],[false,'False']] : shuffled(q.o.map((o,i)=>[i,o]), bi*31+qi*7+3);
+  const answered = ans!==undefined;
+  return `<div class="q" data-k="${key}">
+    <p><span class="tag">${qi+1}${q.t==='tf'?' · True / False':''}</span>${q.q}</p>
+    <div class="opts">${opts.map(([v,label])=>{
+      let cls='opt';
+      if(answered){ if(v===q.a) cls+=' right'; else if(v===ans) cls+=' wrong'; }
+      return `<button class="${cls}" data-v='${JSON.stringify(v)}' ${answered?'disabled':''}>${label}</button>`;
+    }).join('')}</div>
+    <div class="expl ${answered?'show':''}">💬 ${q.e}</div>
+  </div>`;
+}
+
+// same shuffle every time (so the teacher and students see the same order)
+function shuffled(arr,seed){
+  const a=arr.slice(); let s=seed;
+  const rnd=()=>{ s=(s*9301+49297)%233280; return s/233280; };
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function bindQs(bi){
+  document.querySelectorAll('.q').forEach(div=>{
+    const key=div.dataset.k, qi=+key.split('-')[1], q=BLOCKS[bi].qs[qi];
+    div.querySelectorAll('.opt').forEach(btn=>{
+      btn.onclick=()=>{
+        if(state.answers[key]!==undefined) return;
+        const v=JSON.parse(btn.dataset.v);
+        state.answers[key]=v; save();
+        div.querySelectorAll('.opt').forEach(b2=>{
+          const v2=JSON.parse(b2.dataset.v); b2.disabled=true;
+          if(v2===q.a) b2.classList.add('right'); else if(v2===v) b2.classList.add('wrong');
+        });
+        div.querySelector('.expl').classList.add('show');
+        updateBlockScore(bi); renderNav();
+      };
+    });
+  });
+}
+function updateBlockScore(bi){
+  const s=blockScore(bi), el=document.getElementById('bscore');
+  if(el) el.textContent = s.done ? `This part: ${s.n} / ${BLOCKS[bi].qs.length}` : '';
+}
+function unlock(bi){
+  state.unlocked[bi]=true; save();
+  const qz=document.getElementById('quiz'); if(qz) qz.classList.remove('locked');
+  const lm=document.getElementById('lockmsg'); if(lm) lm.textContent='';
+}
+
+function renderFinal(main){
+  const t=totalScore(), pct=Math.round(t/maxScore*100);
+  const rows=BLOCKS.map((b,i)=>{const s=blockScore(i); return `<tr><td style="padding:6px 12px;text-align:left">${i+1}. ${b.title}</td><td style="padding:6px 12px;font-weight:800">${s.n} / ${b.qs.length}</td></tr>`;}).join('');
+  let msg = pct>=90?"Could you BE any smarter? 🎉": pct>=70?"Great job — you're one of the Friends!": pct>=50?"Not bad! Pivot, pivot… keep practising!":"Keep watching — you'll get there!";
+  main.innerHTML=`<div class="card final">
+    <h2>Your result</h2>
+    <div class="big">${t} / ${maxScore}</div>
+    <p style="font-size:22px;font-weight:800;color:var(--teal)">${msg}</p>
+    <table style="margin:16px auto;border-collapse:collapse;font-size:17px">${rows}</table>
+    <div class="controls" style="justify-content:center">
+      <button class="btn alt" onclick="go(0)">← Back to Part 1</button>
+      <button class="btn" onclick="if(confirm('Start the lesson again? All answers will be cleared.')){state.answers={};state.unlocked={};go(0);}">Start again</button>
+    </div>
+  </div>`;
+}
+
+/* ===== YOUTUBE PLAYER ===== */
+let player=null, apiReady=false, pendingClip=null, seq={bi:-1,idx:0,playing:false};
+window.onYouTubeIframeAPIReady=()=>{ apiReady=true; if(pendingClip){ const c=pendingClip; pendingClip=null; createPlayer(c);} };
+(function(){const s=document.createElement('script'); s.src='https://www.youtube.com/iframe_api'; document.head.appendChild(s);})();
+
+function createPlayer(clip){
+  if(!apiReady){ pendingClip=clip; return; }
+  if(player){ try{player.destroy();}catch(e){} player=null; }
+  seq={bi:state.cur,idx:0,playing:false};
+  setClipInfo();
+  player=new YT.Player('player',{
+    videoId:clip.id,
+    playerVars:{rel:0,modestbranding:1,playsinline:1,start:clip.start||0,end:clip.end||undefined},
+    events:{onStateChange:onState}
+  });
+}
+function stopPlayer(){ if(player){ try{player.stopVideo(); player.destroy();}catch(e){} player=null; } }
+
+function playBlock(bi,fromStart){
+  if(!player) return;
+  const b=BLOCKS[bi];
+  if(fromStart || !seq.playing){
+    if(fromStart) seq.idx=0;
+    seq.bi=bi; seq.playing=true;
+    loadClip(b.clips[seq.idx]);
+  } else {
+    player.playVideo();
+  }
+}
+function loadClip(c){
+  seq.started=false;
+  setClipInfo();
+  const o={videoId:c.id,startSeconds:c.start||0}; if(c.end) o.endSeconds=c.end;
+  player.loadVideoById(o);
+}
+function onState(e){
+  if(e.data===YT.PlayerState.PLAYING){ seq.playing=true; seq.started=true; }
+  // YouTube sometimes reports "ended" right after a new clip loads — only count it if this clip really played
+  if(e.data===YT.PlayerState.ENDED && seq.playing && seq.started && seq.bi===state.cur){
+    seq.started=false;
+    const b=BLOCKS[state.cur];
+    if(seq.idx < b.clips.length-1){ seq.idx++; loadClip(b.clips[seq.idx]); }
+    else { seq.playing=false; seq.idx=0; unlock(state.cur); setClipInfo('Done! Time for questions.');
+      setTimeout(()=>document.getElementById('quiz')?.scrollIntoView({behavior:'smooth'}),600); }
+  }
+}
+function setClipInfo(txt){
+  const el=document.getElementById('clipinfo'); if(!el) return;
+  const b=BLOCKS[state.cur]; if(!b) return;
+  el.textContent = txt || (b.clips.length>1 ? `Scene ${seq.idx+1} of ${b.clips.length}` : '');
+}
+
+render();
+</script>
+</body>
+</html>
